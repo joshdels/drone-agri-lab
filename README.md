@@ -1,22 +1,61 @@
-Learning Drone Processing into Customer Use
+# Drone Agri Lab
 
----
+A learning workspace for turning drone photographs into useful agricultural maps. The first goal is to process a small image set with Python and inspect the orthomosaic in QGIS. Later work moves into remote sensing and GeoAI.
 
-open drone docs data 
-https://docs.opendronemap.org/
+## Start here
 
----
+1. Install [uv](https://docs.astral.sh/uv/), [Docker](https://docs.docker.com/get-docker/), and [QGIS](https://qgis.org/download/).
+2. In this repository, run `uv sync` to create the Python environment from `pyproject.toml` and `uv.lock`.
+3. Make a NodeODM engine reachable from the host, then keep it running while processing. Either:
+   - **Standalone NodeODM:** `docker run --rm -p 4000:3000 opendronemap/nodeodm`, or
+   - **Bundled with the WebODM stack** (as in this workspace): in the WebODM `docker-compose.nodeodm.yml`, publish the node with `ports: ["4000:3000"]` instead of `expose: "3000"`, then `docker compose up -d node-odm-1`.
+4. Open [`01-photogrammetry/02_pyodm_check.ipynb`](01-photogrammetry/02_pyodm_check.ipynb) in VS Code and select the project's `.venv` kernel. Run its connection check against `localhost:4000`. A successful Python import alone does not confirm that NodeODM is running; a 404 from `node.info()` usually means you pointed PyODM at the WebODM web UI instead of a NodeODM engine (see below).
 
+### WebODM is not NodeODM
 
-datas -> https://github.com/OpenDroneMap/ODMdata
+These are two different services, and PyODM talks only to **NodeODM**:
 
-I recommend downloading these in order:
-1. mygla — Learn the basic processing pipeline.
-2. mf_old_orchard — Experiment with agricultural imagery.
-3. Bürgewald Multispectral Subset — Explore advanced vegetation analysis later.
+- **NodeODM** is the processing engine's API. PyODM submits tasks to it and downloads results. It answers `GET /info` with JSON. In this workspace it is published on host port **4000**.
+- **WebODM** is a full browser application (webapp + worker + database + task broker) for managing projects and nodes by hand. Its UI runs on host port **3000**. It has no bare `/info` route, so pointing PyODM at it returns a **404**. WebODM *bundles its own NodeODM* internally — by default that engine is only reachable inside Docker's network, which is why it must be published to the host before PyODM can use it.
+5. Follow the [first-project guide](docs/FIRST_PROJECT.md) to process the **mygla** images and open the orthomosaic in QGIS.
 
----
+The project currently requires Python 3.15 or newer and uses [PyODM](https://pyodm.readthedocs.io/en/stable/) as its Python dependency. Processing happens in NodeODM, so Python alone cannot create an orthomosaic.
 
-first practice
+## What the tools do
 
-Your first milestone is simple: upload 29 raw photographs programmatically through Python, process them using NodeODM, download the resulting orthomosaic, and open it in QGIS.
+| Tool | Role |
+| --- | --- |
+| [ODM](https://docs.opendronemap.org/) | Photogrammetry engine that reconstructs maps and models from overlapping images. |
+| [NodeODM](https://github.com/OpenDroneMap/NodeODM) | Server that exposes the ODM engine through an API (host port 4000 here). PyODM talks to this. |
+| [PyODM](https://pyodm.readthedocs.io/en/stable/) | Python client for submitting tasks to NodeODM and downloading results. |
+| [WebODM](https://github.com/OpenDroneMap/WebODM) | Separate full web app for managing processing by hand (host port 3000 here). It bundles its own NodeODM and is **not** the same service PyODM connects to. Not needed for the Python milestone. |
+| [QGIS](https://qgis.org/) | Desktop GIS for inspecting and analyzing the resulting GeoTIFF. |
+
+Image coordinates help place a result on a map, but their accuracy depends on the source GPS and any ground control or RTK/PPK data. Do not treat the output as survey grade without checking it.
+
+## Repository
+
+| Path | Purpose |
+| --- | --- |
+| `01-photogrammetry/` | Starter notebooks and Python processing experiments. |
+| `02-remote-sensing/` | Planned raster, vegetation index, and field analysis work. |
+| `03-geoai/` | Planned tree counting and model experiments. |
+| `data/` | Local input and generated data; ignored by Git. |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Learning stages, practice tasks, and completion checks. |
+
+## Learning path
+
+**Photogrammetry → remote sensing → GeoAI → a repeatable customer workflow.** See the [roadmap](docs/ROADMAP.md) for what to learn and build at each stage. The immediate milestone is: submit all 29 **mygla** photographs with PyODM, download the resulting orthomosaic, and inspect it in QGIS.
+
+## Sample images and references
+
+The [ODMdata collection](https://github.com/OpenDroneMap/ODMdata) lists **mygla** (29 images) as a good starter set. A `mygla` archive is already present under the Git-ignored `data/` folder; extract it there before running the first project. After that, use **mf_old_orchard** for agricultural imagery and a multispectral set only when you reach the remote sensing stage. Check dataset terms and image metadata before using any sample data in customer deliverables.
+
+- [ODM documentation](https://docs.opendronemap.org/)
+- [NodeODM project and setup](https://github.com/OpenDroneMap/NodeODM)
+- [PyODM examples](https://pyodm.readthedocs.io/en/stable/)
+- [ODMdata sample collection](https://github.com/OpenDroneMap/ODMdata)
+
+## Current status
+
+This is a learning repository. PyODM now connects to the NodeODM engine on host port 4000 (`node.info()` returns the node's version and resources). The end-to-end processing milestone — submitting the **mygla** set and inspecting the orthomosaic in QGIS — has not yet been recorded as complete.
