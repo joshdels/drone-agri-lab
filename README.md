@@ -47,6 +47,22 @@ Image coordinates help place a result on a map, but their accuracy depends on th
 
 **Photogrammetry → remote sensing → GeoAI → a repeatable customer workflow.** See the [roadmap](docs/ROADMAP.md) for what to learn and build at each stage. The immediate milestone is: submit all 29 **mygla** photographs with PyODM, download the resulting orthomosaic, and inspect it in QGIS.
 
+### Books and formula references
+
+Read these alongside the Python exercises in [`docs/GOALS.md`](docs/GOALS.md):
+
+New to the theory? Follow the [beginner-to-hard-mode learning path](docs/LEARNING_PATH.md) for short explanations, practical exercises, official DeepForest, scikit-image, and SAMGeo references, and a check before each level up. The [roadmap](docs/ROADMAP.md) tracks the milestones.
+
+| Resource | Use it to understand |
+| --- | --- |
+| [Richards, *Remote Sensing Digital Image Analysis*](https://link.springer.com/book/10.1007/978-3-030-82327-6) | Raster bands, image classification, and remote sensing analysis. |
+| [Jones and Vaughan, *Remote Sensing of Vegetation*](https://books.google.com/books/about/Remote_Sensing_of_Vegetation.html?id=sTmcAQAAQBAJ) | How vegetation interacts with light and what vegetation indices can tell you. |
+| [*Unmanned Aerial Vehicle: Applications in Agriculture and Environment*](https://link.springer.com/book/10.1007/978-3-030-27157-2) | Drone image processing and agricultural applications. |
+| [Gonzalez and Woods, *Digital Image Processing*](https://www.pearson.com/en-gb/subject-catalog/p/Gonzalez-Digital-Image-Processing-e-Book-Global-Edition-4th-Edition/P200000004313) | Thresholding, masks, morphology, segmentation, and connected objects. |
+| [Woebbecke et al. (1995), *Color indices for weed identification*](https://pure.psu.edu/en/publications/color-indices-for-weed-identification-under-various-soil-residue-/) | The original study behind the Excess Green (ExG) RGB vegetation index. |
+
+In Python, `exg = 2 * green - red - blue` calculates a score for every pixel. `exg > 20` applies an **example threshold**, not a universal cutoff. Inspect a small image crop and compare the mask with visible vegetation before choosing a value. The original ExG formulation uses normalized RGB chromatic coordinates, so check a source's channel definitions and value scale before comparing its thresholds with raw 0–255 image values.
+
 ## Sample images and references
 
 The [ODMdata collection](https://github.com/OpenDroneMap/ODMdata) lists **mygla** (29 images) as a good starter set. A `mygla` archive is already present under the Git-ignored `data/` folder; extract it there before running the first project. After that, use **mf_old_orchard** for agricultural imagery and a multispectral set only when you reach the remote sensing stage. Check dataset terms and image metadata before using any sample data in customer deliverables.

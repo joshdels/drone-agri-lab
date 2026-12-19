@@ -10,4 +10,5 @@ __pycache__/
 
 # Source imagery and generated processing results
 /data/
+/outputs/
 /output/
